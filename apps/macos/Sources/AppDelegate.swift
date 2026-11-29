@@ -15,34 +15,6 @@ private struct PromptResponse: Codable {
     let saveToKeychain: Bool
 }
 
-private final class FideliusSecureTextField: NSSecureTextField {
-    override init(frame frameRect: NSRect) {
-        super.init(frame: frameRect)
-        configure()
-    }
-
-    required init?(coder: NSCoder) {
-        super.init(coder: coder)
-        configure()
-    }
-
-    private func configure() {
-        focusRingType = .none
-        wantsLayer = true
-        layer?.cornerRadius = 6
-        layer?.masksToBounds = false
-    }
-
-    func setFocused(_ focused: Bool) {
-        guard let layer else { return }
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
-        layer.borderWidth = focused ? 2 : 0
-        layer.borderColor = focused ? NSColor.controlAccentColor.cgColor : NSColor.clear.cgColor
-        CATransaction.commit()
-    }
-}
-
 /// Top-anchored scroll document so overflowing secret fields start at the first one.
 private final class FlippedView: NSView {
     override var isFlipped: Bool { true }
@@ -82,7 +54,7 @@ private final class AdaptiveTintView: NSView {
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextFieldDelegate {
     private let request: FideliusRequest
     private var window: NSWindow?
-    private var fields: [String: FideliusSecureTextField] = [:]
+    private var fields: [String: SecretField] = [:]
     private var saveButton: NSButton?
     private var keychainCheckbox: NSButton?
     private var messageScrollView: NSScrollView?
@@ -111,20 +83,33 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTe
     }
 
     func controlTextDidBeginEditing(_ obj: Notification) {
-        (obj.object as? FideliusSecureTextField)?.setFocused(true)
+        (obj.object as? SecretField)?.setFocused(true)
     }
 
     func controlTextDidEndEditing(_ obj: Notification) {
-        (obj.object as? FideliusSecureTextField)?.setFocused(false)
+        (obj.object as? SecretField)?.setFocused(false)
     }
 
     func controlTextDidChange(_ obj: Notification) {
         updateSaveButton()
     }
 
+    func control(_ control: NSControl, textView: NSTextView, doCommandBy selector: Selector) -> Bool {
+        guard control is SecretField, !textView.hasMarkedText() else { return false }
+        switch selector {
+        case #selector(NSResponder.insertNewline(_:)):
+            save(nil)
+        case #selector(NSResponder.cancelOperation(_:)):
+            cancel(nil)
+        default:
+            return false
+        }
+        return true
+    }
+
     @objc private func save(_ sender: Any?) {
         let missing = request.accounts.first { account in
-            fields[account]?.stringValue.isEmpty ?? true
+            fields[account]?.isEmpty ?? true
         }
         if let missing, let field = fields[missing] {
             NSSound.beep()
@@ -134,7 +119,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTe
 
         var values: [String: String] = [:]
         for account in request.accounts {
-            guard let value = fields[account]?.stringValue else { continue }
+            guard let value = fields[account]?.secret else { continue }
             values[account] = value
         }
         finish(PromptResponse(
@@ -168,7 +153,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTe
 
     private func updateSaveButton() {
         saveButton?.isEnabled = request.accounts.allSatisfy { account in
-            !(fields[account]?.stringValue.isEmpty ?? true)
+            !(fields[account]?.isEmpty ?? true)
         }
     }
 
@@ -338,7 +323,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTe
             label.font = .monospacedSystemFont(ofSize: 11, weight: .medium)
             label.textColor = .secondaryLabelColor
 
-            let field = FideliusSecureTextField(frame: .zero)
+            let field = SecretField(frame: .zero)
             field.placeholderString = "Paste secret"
             field.font = .systemFont(ofSize: 13)
             field.delegate = self

@@ -62,6 +62,8 @@ The files are private (`0700` directory and `0600` files on macOS/Linux; an invo
 
 On Windows PowerShell, capture the path with `$secrets = fidelius ask -m "Why I need this" TOKEN`. The file is at `(Join-Path $secrets 'TOKEN')`.
 
+On macOS, the prompt masks secret values and supports global shortcuts such as Raycast clipboard history. It leaves Secure Event Input off, so apps with keyboard-monitoring permission can observe what you type.
+
 ### Auto-delete timeout
 
 ```bash
