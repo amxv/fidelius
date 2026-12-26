@@ -91,7 +91,7 @@ make release-tag VERSION=x.y.z
 
 The release workflow publishes:
 
-- macOS CLI + `Fidelius.app` for Apple silicon, in `fidelius-darwin-universal.tar.gz`
+- macOS CLI + `Fidelius.app` for Apple silicon, in `fidelius-darwin-arm64.tar.gz`
 - Linux amd64 CLI and GUI helpers
 - Linux arm64 CLI and GUI helpers
 - Windows amd64 CLI

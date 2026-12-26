@@ -26,11 +26,16 @@ make release-tag VERSION=x.y.z
 
 The `v*` workflow builds, smoke-tests, and publishes:
 
-- `fidelius-darwin-universal.tar.gz` (Apple silicon only; keep the name, the installer needs it)
+- `fidelius-darwin-arm64.tar.gz`
 - `fidelius-linux-amd64.tar.gz`
 - `fidelius-linux-arm64.tar.gz`
+- `fidelius-windows-amd64.zip`
 - one `.sha256` file for each archive
 
-The macOS archive includes the ad-hoc-signed `Fidelius.app`. Linux uses Zenity or KDialog from the user's desktop environment and therefore ships only the static Go binary.
+The macOS archive includes the ad-hoc-signed `Fidelius.app`. The Linux archives include the GTK and Qt prompts.
 
-Watch both platform jobs and the final publish job to completion. Verify all six assets before announcing the release.
+Watch the platform jobs and the final publish job to completion. Verify all eight files before announcing the release.
+
+GitHub writes the release notes, and they are the changelog. If users have to know about something, add it above them with `gh release edit vX.Y.Z --notes`.
+
+`scripts/install.sh` goes live as soon as it is on `main`. When it needs something that only the new release has, push the tag first and `main` once the release is out.

@@ -62,7 +62,7 @@ Before pushing, run `make check`, `make site-build`, relevant release builds, an
 
 ## Distribution
 
-macOS builds are for Apple silicon only. Their archive is still called `fidelius-darwin-universal.tar.gz`: the installer downloads every version by that name, and so do apps that bundle fidelius. Do not rename it.
+macOS builds are for Apple silicon only, in `fidelius-darwin-arm64.tar.gz`. Releases up to 0.4.3 have a universal build under another name, which the installer does not offer.
 
 The macOS app is ad-hoc signed with `codesign --sign -`. Release archives are installed through `curl` + `tar` after SHA-256 verification. Do not disable Gatekeeper or strip quarantine attributes.
 

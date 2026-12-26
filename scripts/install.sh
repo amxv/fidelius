@@ -33,9 +33,13 @@ case "${os}" in
       log "no newer version is available for Intel Macs; ${install_dir}/fidelius is unchanged"
       exit 0
     fi
-    # Releases after 0.4.3 hold only the Apple silicon build. The name stays, because
-    # every version is downloaded by it.
-    asset_name="fidelius-darwin-universal.tar.gz"
+    asset_name="fidelius-darwin-arm64.tar.gz"
+    # Older releases have no Mac download of this name.
+    first="0.4.4"
+    if [[ "${version}" != "latest" && -z "${FIDELIUS_ASSET_URL:-}" \
+      && "$(printf '%s\n' "${version#v}" "${first}" | sort -V | head -n 1)" != "${first}" ]]; then
+      die "fidelius ${version#v} isn't available for Macs through this installer, which installs ${first} and newer"
+    fi
     ;;
   Linux)
     case "${arch}" in
