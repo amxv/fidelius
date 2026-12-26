@@ -27,6 +27,14 @@ os="$(uname -s)"
 arch="$(uname -m)"
 case "${os}" in
   Darwin)
+    # uname -m says x86_64 in a Rosetta terminal too, so ask for the chip itself.
+    if [[ "${arch}" == "x86_64" && "$(PATH="${PATH}:/usr/sbin" sysctl -n hw.optional.arm64 2>/dev/null)" != 1 ]]; then
+      [[ -e "${install_dir}/fidelius" ]] || die "fidelius needs a Mac with Apple silicon"
+      log "no newer version is available for Intel Macs; ${install_dir}/fidelius is unchanged"
+      exit 0
+    fi
+    # Releases after 0.4.3 hold only the Apple silicon build. The name stays, because
+    # every version is downloaded by it.
     asset_name="fidelius-darwin-universal.tar.gz"
     ;;
   Linux)

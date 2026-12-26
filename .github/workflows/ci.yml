@@ -20,10 +20,10 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - run: cd docs && bun install --frozen-lockfile
       - run: make check
-      - run: make build-universal VERSION=0.0.0
+      - run: make build-macos VERSION=0.0.0
       - run: |
-          file dist/fidelius
-          file dist/Fidelius.app/Contents/MacOS/fidelius-ui
+          test "$(lipo -archs dist/fidelius)" = arm64
+          test "$(lipo -archs dist/Fidelius.app/Contents/MacOS/fidelius-ui)" = arm64
           codesign --verify --deep --strict dist/Fidelius.app
 
   linux:

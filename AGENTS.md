@@ -50,7 +50,7 @@ Windows installs `fidelius.exe` under `%USERPROFILE%\.local\bin`.
 ```bash
 make check
 make build
-make build-universal
+make build-macos
 make build-linux
 make build-linux-ui
 make build-windows
@@ -61,6 +61,8 @@ make site-build
 Before pushing, run `make check`, `make site-build`, relevant release builds, and `git diff --check`.
 
 ## Distribution
+
+macOS builds are for Apple silicon only. Their archive is still called `fidelius-darwin-universal.tar.gz`: the installer downloads every version by that name, and so do apps that bundle fidelius. Do not rename it.
 
 The macOS app is ad-hoc signed with `codesign --sign -`. Release archives are installed through `curl` + `tar` after SHA-256 verification. Do not disable Gatekeeper or strip quarantine attributes.
 

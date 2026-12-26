@@ -23,10 +23,13 @@ jobs:
       - name: Build macOS release
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
-          make build-universal VERSION="$VERSION"
+          make build-macos VERSION="$VERSION"
           mkdir -p dist/package
           cp dist/fidelius dist/package/fidelius
           cp -R dist/Fidelius.app dist/package/Fidelius.app
+          # Apple silicon only. The name stays, because the installer asks every version for it.
+          test "$(lipo -archs dist/fidelius)" = arm64
+          test "$(lipo -archs dist/Fidelius.app/Contents/MacOS/fidelius-ui)" = arm64
           tar -C dist/package -czf dist/fidelius-darwin-universal.tar.gz fidelius Fidelius.app
           (cd dist && shasum -a 256 fidelius-darwin-universal.tar.gz > fidelius-darwin-universal.tar.gz.sha256)
       - name: Smoke test macOS installer

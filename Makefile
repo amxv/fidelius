@@ -8,7 +8,7 @@ MODULE := github.com/amxv/fidelius
 LDFLAGS := -s -w -X $(MODULE)/internal/buildinfo.Version=$(VERSION)
 UNAME_S := $(shell uname -s)
 
-.PHONY: help fmt test vet site-check site-build app-check check build build-universal build-linux build-windows build-linux-ui windows-resources install-local clean release-tag
+.PHONY: help fmt test vet site-check site-build app-check check build build-macos build-linux build-windows build-linux-ui windows-resources install-local clean release-tag
 
 help:
 	@echo "fidelius command runner"
@@ -16,7 +16,7 @@ help:
 	@echo "Targets:"
 	@echo "  make check           - Go tests/vet + Astro check + native macOS app check when available"
 	@echo "  make build           - build Fidelius for this machine"
-	@echo "  make build-universal - build universal macOS release artifacts"
+	@echo "  make build-macos     - build macOS release artifacts for Apple silicon"
 	@echo "  make build-linux     - build Linux amd64 + arm64 release binaries"
 	@echo "  make build-windows   - build Windows amd64 release binary"
 	@echo "  make install-local   - symlink the local build into ~/.local/bin"
@@ -41,7 +41,7 @@ site-build:
 app-check:
 ifeq ($(UNAME_S),Darwin)
 	@tmp="$$(mktemp -d)"; trap 'rm -rf "$$tmp"' EXIT; \
-	FIDELIUS_VERSION=0.0.0 apps/macos/build.sh "$$tmp/Fidelius.app" native; \
+	FIDELIUS_VERSION=0.0.0 apps/macos/build.sh "$$tmp/Fidelius.app"; \
 	codesign --verify --deep --strict "$$tmp/Fidelius.app"
 else
 	@echo "Skipping AppKit check on $(UNAME_S)"
@@ -58,18 +58,15 @@ build:
 	@rm -f $(DIST_DIR)/fidelius
 	@$(GO) build -trimpath -ldflags="$(LDFLAGS)" -o $(DIST_DIR)/fidelius ./cmd/fidelius
 ifeq ($(UNAME_S),Darwin)
-	@FIDELIUS_VERSION=$(if $(filter dev,$(VERSION)),0.0.0,$(VERSION)) apps/macos/build.sh $(DIST_DIR)/Fidelius.app native
+	@FIDELIUS_VERSION=$(if $(filter dev,$(VERSION)),0.0.0,$(VERSION)) apps/macos/build.sh $(DIST_DIR)/Fidelius.app
 endif
 
-build-universal:
-	@test "$(UNAME_S)" = "Darwin" || (echo "build-universal requires macOS" >&2; exit 1)
+build-macos:
+	@test "$(UNAME_S)" = "Darwin" || (echo "build-macos requires macOS" >&2; exit 1)
 	@rm -rf $(DIST_DIR)
-	@mkdir -p $(DIST_DIR)/.arch
-	@CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 $(GO) build -trimpath -ldflags="$(LDFLAGS)" -o $(DIST_DIR)/.arch/fidelius-arm64 ./cmd/fidelius
-	@CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 $(GO) build -trimpath -ldflags="$(LDFLAGS)" -o $(DIST_DIR)/.arch/fidelius-amd64 ./cmd/fidelius
-	@lipo -create $(DIST_DIR)/.arch/fidelius-arm64 $(DIST_DIR)/.arch/fidelius-amd64 -output $(DIST_DIR)/fidelius
-	@FIDELIUS_VERSION=$(if $(filter dev,$(VERSION)),0.0.0,$(VERSION)) apps/macos/build.sh $(DIST_DIR)/Fidelius.app universal
-	@rm -rf $(DIST_DIR)/.arch
+	@mkdir -p $(DIST_DIR)
+	@CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 $(GO) build -trimpath -ldflags="$(LDFLAGS)" -o $(DIST_DIR)/fidelius ./cmd/fidelius
+	@FIDELIUS_VERSION=$(if $(filter dev,$(VERSION)),0.0.0,$(VERSION)) apps/macos/build.sh $(DIST_DIR)/Fidelius.app
 
 build-linux:
 	@mkdir -p $(DIST_DIR)

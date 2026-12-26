@@ -27,7 +27,7 @@ make install-local
 Useful build targets:
 
 ```bash
-make build-universal   # universal macOS CLI + Fidelius.app
+make build-macos       # macOS CLI + Fidelius.app for Apple silicon
 make build-linux       # Linux amd64 + arm64 binaries
 make build-windows     # Windows amd64 binary
 ```
@@ -91,7 +91,7 @@ make release-tag VERSION=x.y.z
 
 The release workflow publishes:
 
-- universal macOS CLI + `Fidelius.app`
+- macOS CLI + `Fidelius.app` for Apple silicon, in `fidelius-darwin-universal.tar.gz`
 - Linux amd64 CLI and GUI helpers
 - Linux arm64 CLI and GUI helpers
 - Windows amd64 CLI

@@ -26,7 +26,7 @@ make release-tag VERSION=x.y.z
 
 The `v*` workflow builds, smoke-tests, and publishes:
 
-- `fidelius-darwin-universal.tar.gz`
+- `fidelius-darwin-universal.tar.gz` (Apple silicon only; keep the name, the installer needs it)
 - `fidelius-linux-amd64.tar.gz`
 - `fidelius-linux-arm64.tar.gz`
 - one `.sha256` file for each archive
